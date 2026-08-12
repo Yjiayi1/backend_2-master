@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.decoration.mapper.CooperationMapper">
+
+    <select id="findByUser" resultType="com.example.decoration.entity.Cooperation">
+        SELECT c.*,
+               u1.nickname AS initiator_name,
+               u2.nickname AS target_name,
+               r.house_type AS requirement_title
+        FROM cooperations c
+        LEFT JOIN users u1 ON c.initiator_id = u1.id
+        LEFT JOIN users u2 ON c.target_id = u2.id
+        LEFT JOIN requirements r ON c.requirement_id = r.id
+        WHERE (c.initiator_id = #{userId} OR c.target_id = #{userId})
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+        ORDER BY c.created_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(*)
+        FROM cooperations c
+        WHERE (c.initiator_id = #{userId} OR c.target_id = #{userId})
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+    </select>
+
+    <select id="findLatestBetween" resultType="com.example.decoration.entity.Cooperation">
+        SELECT * FROM cooperations
+        WHERE
+        <choose>
+            <when test="targetId != null">
+                ((initiator_id = #{userId} AND target_id = #{targetId})
+                OR (target_id = #{userId} AND initiator_id = #{targetId}))
+            </when>
+            <otherwise>
+                (initiator_id = #{userId} OR target_id = #{userId})
+            </otherwise>
+        </choose>
+        <if test="requirementId != null">
+            AND requirement_id = #{requirementId}
+        </if>
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+</mapper>

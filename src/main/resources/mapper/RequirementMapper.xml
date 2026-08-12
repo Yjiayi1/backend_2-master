@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.decoration.mapper.RequirementMapper">
+
+    <select id="findByCondition" resultType="com.example.decoration.entity.Requirement">
+        SELECT * FROM requirements
+        <where>
+            <if test="role == 'client'">
+                AND client_id = #{clientId}
+            </if>
+            <if test="role != 'client'">
+                AND status != 'draft'
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="teamId != null">
+                AND client_id IN (SELECT client_id FROM orders WHERE team_id = #{teamId})
+            </if>
+        </where>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*) FROM requirements
+        <where>
+            <if test="role == 'client'">
+                AND client_id = #{clientId}
+            </if>
+            <if test="role != 'client'">
+                AND status != 'draft'
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="teamId != null">
+                AND client_id IN (SELECT client_id FROM orders WHERE team_id = #{teamId})
+            </if>
+        </where>
+    </select>
+
+</mapper>
